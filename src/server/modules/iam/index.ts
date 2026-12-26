@@ -1,0 +1,28 @@
+import "server-only";
+import { checkOwnership } from "./domain-ownership/application/check-ownership";
+import { authoritativeResolver } from "./domain-ownership/infra/authoritative-resolver";
+import { dohResolvers } from "./domain-ownership/infra/doh-resolver";
+import { saveProof } from "./domain-ownership/infra/proof-repository";
+
+export { generateToken } from "./domain-ownership/application/generate-token";
+export {
+  normalizeHostname,
+  recordName,
+  recordValue,
+} from "./domain-ownership/domain/ownership";
+export { listProofs } from "./domain-ownership/infra/proof-repository";
+
+export async function runOwnershipProof(hostname: string, token: string) {
+  const report = await checkOwnership(
+    { hostname, token },
+    { doh: dohResolvers, authoritative: authoritativeResolver },
+  );
+  const database = await saveProof({
+    hostname,
+    token,
+    dohProven: report.dohProven,
+    authoritativeFound: report.authoritativeFound,
+    report,
+  });
+  return { report, database };
+}
