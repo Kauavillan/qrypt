@@ -3,7 +3,9 @@ import type { Instrumentation } from "next";
 /** Roda uma vez na inicialização do servidor: sem ambiente válido, não sobe. */
 export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
-    const { checkEnvironment } = await import("./instrumentation-node");
+    const { checkEnvironment, protectLogs } =
+      await import("./instrumentation-node");
+    protectLogs();
     checkEnvironment();
   }
 }

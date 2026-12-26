@@ -16,10 +16,21 @@ export const config = {
   session: { ttlMs: 8 * HOUR },
   domainOwnership: {
     pendingTokenTtlMs: 7 * DAY,
-    manualCheckIntervalMs: 30 * SECOND,
     /** Falhas em dias diferentes até a posse ser considerada perdida. */
     maxConsecutiveFailures: 3,
     dohTimeoutMs: 5 * SECOND,
+  },
+  /**
+   * Máximo de ações por janela fixa, alinhada ao relógio. O alvo é o recurso
+   * (e-mail, usuário, domínio ou código), nunca quem está lendo.
+   */
+  rateLimits: {
+    otpRequest: { limit: 5, windowMs: HOUR },
+    otpVerify: { limit: 20, windowMs: HOUR },
+    dnsCheck: { limit: 1, windowMs: 30 * SECOND },
+    issuance: { limit: 20, windowMs: HOUR },
+    verify: { limit: 120, windowMs: MINUTE },
+    go: { limit: 120, windowMs: MINUTE },
   },
   reputation: {
     /** Motores que precisam apontar malicioso para rejeitar ou revogar. */

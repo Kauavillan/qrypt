@@ -1,0 +1,31 @@
+import "server-only";
+import { unstable_rethrow } from "next/navigation";
+import { toErrorResponse } from "./errors";
+import { createLogger, requestIdFrom, type Logger } from "./logger";
+import { assertTrustedOrigin } from "./origin";
+
+type Handler<Context> = (
+  request: Request,
+  context: Context,
+  logger: Logger,
+) => Promise<Response>;
+
+/**
+ * Envolve uma rota da API: confere a origem, entrega um logger com o
+ * identificador da requisição e traduz erros para o formato padrão.
+ */
+export function apiRoute<Context = unknown>(handler: Handler<Context>) {
+  return async (request: Request, context: Context): Promise<Response> => {
+    const logger = createLogger(
+      requestIdFrom(request.headers.get("x-vercel-id")),
+    );
+    try {
+      assertTrustedOrigin(request);
+      return await handler(request, context, logger);
+    } catch (error) {
+      // Desvios do próprio Next (`redirect`, `notFound`) não são falhas.
+      unstable_rethrow(error);
+      return toErrorResponse(error, logger);
+    }
+  };
+}

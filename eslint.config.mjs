@@ -12,6 +12,16 @@ const eslintConfig = defineConfig([
     rules: { "qrypt/boundaries": "error" },
   },
   {
+    // Só o logger limpa o que escreve; o resto passa por ele.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: [
+      "src/server/shared/logger.ts",
+      "src/instrumentation-node.ts",
+      "**/*.test.{ts,tsx}",
+    ],
+    rules: { "no-console": "error" },
+  },
+  {
     files: ["src/server/modules/*/**/{domain,application}/**/*.ts"],
     ignores: ["**/*.test.ts"],
     rules: {

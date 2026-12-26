@@ -1,5 +1,5 @@
 import "server-only";
-import type { Logger } from "./logger";
+import { describeError, type Logger } from "./logger";
 
 /** Erro previsto, cujo código e mensagem podem ser mostrados a quem chamou. */
 export class AppError extends Error {
@@ -7,30 +7,39 @@ export class AppError extends Error {
     readonly code: string,
     message: string,
     readonly status: number = 400,
+    readonly headers: Readonly<Record<string, string>> = {},
   ) {
     super(message);
     this.name = "AppError";
   }
 }
 
+function errorBody(
+  code: string,
+  message: string,
+  status: number,
+  headers: Readonly<Record<string, string>> = {},
+): Response {
+  return Response.json(
+    { error: { code, message } },
+    { status, headers: { ...headers, "Cache-Control": "no-store" } },
+  );
+}
+
 /** Erros não previstos viram 500, sem expor detalhes na resposta. */
 export function toErrorResponse(error: unknown, logger: Logger): Response {
   if (error instanceof AppError) {
-    const { code, message, status } = error;
-    return Response.json({ error: { code, message } }, { status });
+    const { code, message, status, headers } = error;
+    return errorBody(code, message, status, headers);
   }
 
   logger.error("unexpected_error", {
     name: error instanceof Error ? error.name : typeof error,
-    message: error instanceof Error ? error.message : String(error),
+    detail: describeError(error),
   });
-  return Response.json(
-    {
-      error: {
-        code: "INTERNAL_ERROR",
-        message: "Não foi possível concluir a operação.",
-      },
-    },
-    { status: 500 },
+  return errorBody(
+    "INTERNAL_ERROR",
+    "Não foi possível concluir a operação.",
+    500,
   );
 }
