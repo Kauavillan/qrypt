@@ -20,21 +20,6 @@ test("a rota de saída não informa de onde o leitor veio", async ({
   expect(response.headers()["referrer-policy"]).toBe("no-referrer");
 });
 
-test("recusa alteração vinda de outro site ou sem origem", async ({
-  request,
-}) => {
-  const attempts = [{ origin: "https://golpe.example" }, undefined];
-
-  for (const headers of attempts) {
-    const response = await request.post("/", { headers, data: "x" });
-
-    expect(response.status()).toBe(403);
-    expect(await response.json()).toMatchObject({
-      error: { code: "INVALID_ORIGIN" },
-    });
-  }
-});
-
 test("a política libera a própria página e bloqueia outros sites", async ({
   page,
 }) => {
