@@ -10,7 +10,7 @@ import {
   recordValue,
   runOwnershipProof,
 } from "@/server/modules/iam";
-import { readEnv } from "@/server/shared/env";
+import { getEnv } from "@/server/shared/env";
 
 export interface ProofState {
   hostname: string;
@@ -37,7 +37,7 @@ const digest = (value: string) => createHash("sha256").update(value).digest();
 
 /** Em produção, sem chave configurada, a prova fica bloqueada. */
 function accessError(provided: string): string | null {
-  const { PROOF_ACCESS_KEY } = readEnv();
+  const { PROOF_ACCESS_KEY } = getEnv();
   if (!PROOF_ACCESS_KEY) {
     return process.env.NODE_ENV === "production"
       ? "Defina PROOF_ACCESS_KEY no ambiente para usar esta página publicada."

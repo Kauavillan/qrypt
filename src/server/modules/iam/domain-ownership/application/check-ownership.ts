@@ -1,3 +1,4 @@
+import "server-only";
 import { recordName, recordValue } from "../domain/ownership";
 import type { DnsProbe, DnsResolver } from "./ports";
 

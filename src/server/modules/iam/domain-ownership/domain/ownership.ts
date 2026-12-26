@@ -1,3 +1,5 @@
+import "server-only";
+
 export const TOKEN_BYTES = 32;
 
 /** Prefixo do nome e do valor do registro TXT. */

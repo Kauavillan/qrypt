@@ -1,3 +1,5 @@
+import "server-only";
+
 export type DnsTxtResult =
   | { kind: "found"; records: string[]; dnssecValidated: boolean }
   | { kind: "not_found" }

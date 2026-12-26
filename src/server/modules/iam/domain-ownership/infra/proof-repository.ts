@@ -1,10 +1,9 @@
 import "server-only";
 import { neon } from "@neondatabase/serverless";
-import { readEnv } from "@/server/shared/env";
+import { getEnv } from "@/server/shared/env";
 
 export type SaveOutcome =
   | { kind: "saved"; row: unknown }
-  | { kind: "skipped"; reason: string }
   | { kind: "error"; reason: string };
 
 // Cria a tabela na primeira chamada, para não exigir migração.
@@ -33,11 +32,8 @@ export async function saveProof(input: {
   authoritativeFound: boolean;
   report: unknown;
 }): Promise<SaveOutcome> {
-  const { DATABASE_URL } = readEnv();
-  if (!DATABASE_URL)
-    return { kind: "skipped", reason: "DATABASE_URL não configurada" };
   try {
-    const sql = await connect(DATABASE_URL);
+    const sql = await connect(getEnv().DATABASE_URL);
     const [row] = await sql`
       INSERT INTO proof_checks (hostname, token, doh_proven, authoritative_found, report)
       VALUES (${input.hostname}, ${input.token}, ${input.dohProven},
@@ -52,11 +48,8 @@ export async function saveProof(input: {
 export async function listProofs(): Promise<
   { kind: "ok"; rows: unknown[] } | { kind: "error"; reason: string }
 > {
-  const { DATABASE_URL } = readEnv();
-  if (!DATABASE_URL)
-    return { kind: "error", reason: "DATABASE_URL não configurada" };
   try {
-    const sql = await connect(DATABASE_URL);
+    const sql = await connect(getEnv().DATABASE_URL);
     const rows = await sql`
       SELECT id, hostname, token, doh_proven, authoritative_found, created_at
       FROM proof_checks ORDER BY id DESC LIMIT 10`;

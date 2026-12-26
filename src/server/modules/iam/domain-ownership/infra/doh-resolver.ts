@@ -1,8 +1,8 @@
 import "server-only";
 import { z } from "zod";
+import { config } from "@/server/shared/config";
 import type { DnsResolver, DnsTxtResult } from "../application/ports";
 
-const TIMEOUT_MS = 5000;
 const TXT = 16;
 const NOERROR = 0;
 const NXDOMAIN = 3;
@@ -49,7 +49,7 @@ function dohResolver(label: string, endpoint: string): DnsResolver {
         const response = await fetch(url, {
           headers: { accept: "application/dns-json" },
           cache: "no-store",
-          signal: AbortSignal.timeout(TIMEOUT_MS),
+          signal: AbortSignal.timeout(config.domainOwnership.dohTimeoutMs),
         });
         const text = await response.text();
         const raw = { url, httpStatus: response.status, body: text as unknown };
