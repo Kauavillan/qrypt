@@ -7,5 +7,8 @@ export default defineConfig({
   dialect: "postgresql",
   schema: "./src/server/shared/db/schema",
   out: "./drizzle",
-  dbCredentials: { url: process.env.DATABASE_URL ?? "" },
+  dbCredentials: {
+    // Migrações pedem conexão direta; a da aplicação passa pelo pool.
+    url: process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL ?? "",
+  },
 });

@@ -1,7 +1,5 @@
-import { PGlite } from "@electric-sql/pglite";
-import { drizzle } from "drizzle-orm/pglite";
-import { migrate } from "drizzle-orm/pglite/migrator";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { testEnv } from "../../../../tests/test-env";
 import {
   apiQuota,
   domains,
@@ -13,9 +11,11 @@ import {
   reputationChecks,
   users,
 } from "./schema";
+import type { Database } from "./client";
+import { createTestDatabase } from "./testing";
 
-const client = new PGlite();
-const db = drizzle({ client });
+let db: Database;
+let close: () => Promise<void>;
 
 const UNIQUE = "23505";
 const FOREIGN_KEY = "23503";
@@ -54,7 +54,7 @@ const qrCode = (overrides: Partial<typeof qrCodes.$inferInsert> = {}) => ({
 });
 
 beforeAll(async () => {
-  await migrate(db, { migrationsFolder: "drizzle" });
+  ({ db, close } = await createTestDatabase());
   const [first, second] = await db
     .insert(users)
     .values([{ email: "ana@exemplo.com" }, { email: "bia@exemplo.com" }])
@@ -68,7 +68,13 @@ beforeAll(async () => {
   anaDomain = row.id;
 });
 
-afterAll(() => client.close());
+afterAll(() => close());
+
+describe("ambiente", () => {
+  it("não enxerga o banco real", () => {
+    expect(process.env.DATABASE_URL).toBe(testEnv.DATABASE_URL);
+  });
+});
 
 describe("contas", () => {
   it("recusa e-mail repetido", async () => {
