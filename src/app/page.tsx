@@ -1,6 +1,5 @@
 import { ProofForm } from "@/features/domain-proof/proof-form";
 
-// Página temporária da task 01; sai quando as telas reais existirem.
 export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 sm:p-8">

@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "qrypt: prova técnica",
+  title: "QRypt: prova técnica",
   description: "Prova técnica de posse de domínio por DNS",
 };
 

@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Paleta do base.md §12.2 */
+/* Paleta: as cores além de brand, surface, muted e divider indicam somente estado. */
 @theme {
   --color-brand: #16213a;
   --color-surface: #f3f5f8;

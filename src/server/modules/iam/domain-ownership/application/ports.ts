@@ -3,7 +3,7 @@ export type DnsTxtResult =
   | { kind: "not_found" }
   | { kind: "error"; reason: string };
 
-/** Resultado de uma consulta, com o retorno bruto para diagnóstico da prova técnica. */
+/** Resultado de uma consulta, com o retorno bruto para diagnóstico. */
 export interface DnsProbe {
   result: DnsTxtResult;
   raw: unknown;

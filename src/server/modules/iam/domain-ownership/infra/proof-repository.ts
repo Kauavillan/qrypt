@@ -7,7 +7,7 @@ export type SaveOutcome =
   | { kind: "skipped"; reason: string }
   | { kind: "error"; reason: string };
 
-// Tabela descartável da prova; o esquema definitivo (Drizzle) é da task 03.
+// Cria a tabela na primeira chamada, para não exigir migração.
 async function connect(url: string) {
   const sql = neon(url);
   await sql`

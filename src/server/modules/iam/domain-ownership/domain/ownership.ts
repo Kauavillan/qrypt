@@ -1,11 +1,14 @@
 export const TOKEN_BYTES = 32;
 
+/** Prefixo do nome e do valor do registro TXT. */
+const DNS_LABEL = "qrypt";
+
 export function recordName(hostname: string): string {
-  return `_qrverify.${hostname}`;
+  return `_${DNS_LABEL}.${hostname}`;
 }
 
 export function recordValue(token: string): string {
-  return `qrverify=${token}`;
+  return `${DNS_LABEL}=${token}`;
 }
 
 /** Retorna o hostname normalizado ou `null` quando a entrada deve ser recusada. */
