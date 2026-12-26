@@ -1,15 +1,12 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
 import { proofAction, type ProofState } from "./actions";
 import { ProofResult } from "./proof-result";
 
 const initialState: ProofState = { hostname: "", token: "" };
-
-const input =
-  "min-h-11 w-full rounded-md border border-divider bg-white px-3 font-mono text-sm";
-const button =
-  "min-h-11 rounded-md border border-brand px-4 font-semibold disabled:opacity-50";
 
 export function ProofForm() {
   const [state, dispatch, pending] = useActionState(proofAction, initialState);
@@ -42,58 +39,45 @@ export function ProofForm() {
           run("verify");
         }}
       >
-        <label className="flex flex-col gap-1 text-sm font-semibold">
-          Hostname
-          <input
-            className={input}
-            value={hostname}
-            onChange={(e) => setHostname(e.target.value)}
-            placeholder="exemplo.com.br"
-            autoCapitalize="none"
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm font-semibold">
-          Token
-          <input
-            className={input}
-            value={token}
-            onChange={(e) => setToken(e.target.value)}
-            placeholder="gere um novo ou cole um já publicado"
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm font-semibold">
-          Chave de acesso (só na página publicada)
-          <input
-            className={input}
-            type="password"
-            value={accessKey}
-            onChange={(e) => setAccessKey(e.target.value)}
-          />
-        </label>
+        <Field
+          label="Hostname"
+          mono
+          value={hostname}
+          onChange={(e) => setHostname(e.target.value)}
+          placeholder="exemplo.com.br"
+          autoCapitalize="none"
+        />
+        <Field
+          label="Token"
+          mono
+          value={token}
+          onChange={(e) => setToken(e.target.value)}
+          placeholder="gere ou cole um token"
+        />
+        <Field
+          label="Chave de acesso (só na página publicada)"
+          type="password"
+          value={accessKey}
+          onChange={(e) => setAccessKey(e.target.value)}
+        />
         <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            className={button}
-            disabled={pending}
+          <Button
+            variant="secondary"
+            pending={pending}
             onClick={() => run("generate")}
           >
             1. Gerar token
-          </button>
-          <button
-            type="submit"
-            className={`${button} bg-brand text-white`}
-            disabled={pending}
-          >
+          </Button>
+          <Button type="submit" pending={pending}>
             2. Consultar DNS e gravar
-          </button>
-          <button
-            type="button"
-            className={button}
-            disabled={pending}
+          </Button>
+          <Button
+            variant="secondary"
+            pending={pending}
             onClick={() => run("list")}
           >
             Ver últimas gravações
-          </button>
+          </Button>
         </div>
       </form>
 

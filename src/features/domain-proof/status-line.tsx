@@ -1,20 +1,24 @@
-const tones = {
-  verified: { icon: "✓", className: "bg-verified-bg text-verified" },
-  pending: { icon: "!", className: "bg-pending-bg text-pending" },
-  blocked: { icon: "✕", className: "bg-blocked-bg text-blocked" },
-};
+import { StatusIcon } from "@/components/ui/status-icon";
+import { tones } from "@/components/ui/tones";
+
+const icons = {
+  verified: "check",
+  pending: "clock",
+  blocked: "cross",
+  neutral: "info",
+} as const;
 
 export function StatusLine({
   tone,
   children,
 }: {
-  tone: keyof typeof tones;
+  tone: keyof typeof icons;
   children: React.ReactNode;
 }) {
   return (
-    <p className={`rounded-md px-3 py-2 ${tones[tone].className}`}>
-      <span aria-hidden="true">{tones[tone].icon} </span>
-      {children}
+    <p className={`flex items-center gap-2 rounded-md px-3 py-2 ${tones[tone]}`}>
+      <StatusIcon name={icons[tone]} />
+      <span>{children}</span>
     </p>
   );
 }

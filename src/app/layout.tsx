@@ -1,15 +1,22 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const atkinson = localFont({
+  src: "./fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2",
+  variable: "--font-atkinson",
+  weight: "200 800",
+  // Para aparelhos sem Arial, a base do ajuste automático.
+  fallback: ["system-ui", "sans-serif"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const atkinsonMono = localFont({
+  src: "./fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2",
+  variable: "--font-atkinson-mono",
+  weight: "200 800",
+  // O ajuste automático usa uma fonte proporcional como reserva.
+  adjustFontFallback: false,
+  fallback: ["ui-monospace", "monospace"],
 });
 
 export const metadata: Metadata = {
@@ -21,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${atkinson.variable} ${atkinsonMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

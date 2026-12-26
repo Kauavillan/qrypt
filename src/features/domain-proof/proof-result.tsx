@@ -27,12 +27,12 @@ export function ProofResult({ state }: { state: ProofState }) {
             DoH (regra do projeto): token{" "}
             {verdict.dohProven ? "retornado pelos dois" : "não comprovado"}
           </StatusLine>
-          <StatusLine tone={verdict.authoritativeFound ? "verified" : "pending"}>
+          <StatusLine tone={verdict.authoritativeFound ? "neutral" : "pending"}>
             Consulta autoritativa: token{" "}
             {verdict.authoritativeFound ? "encontrado" : "não encontrado"}
           </StatusLine>
           <StatusLine
-            tone={verdict.database === "saved" ? "verified" : "blocked"}
+            tone={verdict.database === "saved" ? "neutral" : "blocked"}
           >
             Banco:{" "}
             {verdict.database === "saved"

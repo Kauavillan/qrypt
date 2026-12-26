@@ -1,13 +1,21 @@
 @import "tailwindcss";
 
-/* Paleta: as cores além de brand, surface, muted e divider indicam somente estado. */
+/* Paleta: verde, azul, âmbar e vermelho indicam somente estado. */
 @theme {
+  /* Sem a paleta padrão do Tailwind: só existem as cores do projeto. */
+  --color-*: initial;
+  --color-white: #ffffff;
   --color-brand: #16213a;
   --color-surface: #f3f5f8;
   --color-muted: #56607a;
   --color-divider: #c9cfdb;
+  /* Borda de campos e botões secundários. */
+  --color-control: #7a849b;
   --color-verified: #0b6b4b;
   --color-verified-bg: #e3f4ec;
+  --color-recognized: #2563a8;
+  --color-recognized-strong: #1f5591;
+  --color-recognized-bg: #e6eff9;
   --color-pending: #7a4f00;
   --color-pending-bg: #fff1cc;
   --color-blocked: #a32b17;
@@ -15,12 +23,19 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-atkinson);
+  --font-mono: var(--font-atkinson-mono);
 }
 
-body {
-  background: var(--color-surface);
-  color: var(--color-brand);
-  font-family: var(--font-sans);
+@layer base {
+  body {
+    background: var(--color-surface);
+    color: var(--color-brand);
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
 }
