@@ -35,6 +35,26 @@ const APPLICATION_FORBIDDEN =
 
 const isTest = (file) => /\.test\.tsx?$/.test(file);
 
+const SCHEMA = /^src\/server\/shared\/db\/schema(?:\/([^/.]+))?/;
+const MODULES_WITH_TABLES = new Set([
+  "iam",
+  "threat-intel",
+  "issuance",
+  "verification",
+]);
+
+/** Cada módulo importa só o arquivo com as próprias tabelas. */
+function tableViolation(from, source, target) {
+  const schema = SCHEMA.exec(target);
+  if (!schema || from.startsWith("src/server/shared/db/") || isTest(from))
+    return null;
+  const owner = schema[1];
+  // Tabelas transversais são acessadas só por funções de shared/.
+  if (owner === "shared" && from.startsWith("src/server/shared/")) return null;
+  if (MODULES_WITH_TABLES.has(owner) && owner === source.module) return null;
+  return "Um módulo só importa as próprias tabelas.";
+}
+
 function violation(from, target, typeOnly) {
   const source = locate(from);
   // Testes montam o cenário com qualquer camada, mas respeitam os módulos.
@@ -53,14 +73,24 @@ function violation(from, target, typeOnly) {
 
   const to = locate(target.local);
 
+  const tables = tableViolation(from, source, target.local);
+  if (tables) return tables;
+  if (
+    (source.layer === "domain" || source.layer === "application") &&
+    /^src\/server\/shared\/db(\/|$)/.test(target.local)
+  )
+    return "domain/ e application/ não acessam o banco: use uma porta.";
+
   if (to.module && to.module !== source.module && !isPublicApi(to.inside))
     return `Use o módulo "${to.module}" somente pelo index.ts.`;
   if (source.module === "threat-intel" && to.module && to.module !== source.module)
     return "threat-intel só devolve vereditos e não depende de outros módulos.";
+  // Os estados são constantes puras; o resto só entra como tipo.
   const sharedType =
-    typeOnly &&
-    (/^src\/server\/shared\/clock(\.ts)?$/.test(target.local) ||
-      (to.module && isPublicApi(to.inside)));
+    /^src\/server\/shared\/states(\.ts)?$/.test(target.local) ||
+    (typeOnly &&
+      (/^src\/server\/shared\/clock(\.ts)?$/.test(target.local) ||
+        (to.module && isPublicApi(to.inside))));
   if (
     source.layer === "domain" &&
     !sharedType &&
