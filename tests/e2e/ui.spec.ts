@@ -23,7 +23,15 @@ test("o teclado percorre os controles com foco visível", async ({ page }) => {
     await page.keyboard.press("Tab");
     await expect(control).toBeFocused();
     await expect(control).toHaveCSS("outline-style", "solid");
-    await expect(control).toHaveCSS("outline-width", "3px");
+
+    // O campo engrossa a própria borda; os demais ganham um contorno afastado.
+    if (await control.evaluate((element) => element.matches("input"))) {
+      await expect(control).toHaveCSS("outline-width", "1px");
+      await expect(control).toHaveCSS("outline-offset", "0px");
+      await expect(control).toHaveCSS("border-top-color", "rgb(22, 33, 58)");
+    } else {
+      await expect(control).toHaveCSS("outline-width", "3px");
+    }
   }
 });
 

@@ -40,7 +40,7 @@ export function Field({
         id={inputId}
         aria-invalid={error ? true : props["aria-invalid"]}
         aria-describedby={describedBy || undefined}
-        className={`w-full outline-none rounded-lg border border-control bg-white px-4 text-brand placeholder:text-muted aria-invalid:border-blocked ${code ? "min-h-15 font-mono text-3xl tracking-[0.35em]" : "min-h-12"} ${mono ? "font-mono" : ""}`}
+        className={`w-full rounded-lg border border-control bg-white px-4 text-brand placeholder:text-muted focus-visible:border-brand focus-visible:outline-1 focus-visible:outline-offset-0 aria-invalid:border-blocked ${code ? "min-h-15 font-mono text-3xl tracking-[0.35em]" : "min-h-12"} ${mono ? "font-mono" : ""}`}
       />
       {hint && (
         <p id={hintId} className="text-sm text-muted">
