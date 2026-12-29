@@ -1,5 +1,5 @@
 import { useId, type ComponentProps } from "react";
-import { StatusIcon } from "./status-icon";
+import { ErrorMessage } from "./error-message";
 
 type FieldProps = ComponentProps<"input"> & {
   label: string;
@@ -7,6 +7,8 @@ type FieldProps = ComponentProps<"input"> & {
   error?: string;
   /** Fonte monoespaçada, para domínios, endereços e tokens. */
   mono?: boolean;
+  /** Dígitos grandes e espaçados, para um código de uso único. */
+  code?: boolean;
 };
 
 /** Campo de texto com rótulo, dica e erro. `className` posiciona o conjunto. */
@@ -15,6 +17,7 @@ export function Field({
   hint,
   error,
   mono = false,
+  code = false,
   id,
   className = "",
   ...props
@@ -37,22 +40,14 @@ export function Field({
         id={inputId}
         aria-invalid={error ? true : props["aria-invalid"]}
         aria-describedby={describedBy || undefined}
-        className={`min-h-12 w-full rounded-lg border border-control bg-white px-4 text-brand placeholder:text-muted aria-invalid:border-blocked ${mono ? "font-mono" : ""}`}
+        className={`w-full outline-none rounded-lg border border-control bg-white px-4 text-brand placeholder:text-muted aria-invalid:border-blocked ${code ? "min-h-15 font-mono text-3xl tracking-[0.35em]" : "min-h-12"} ${mono ? "font-mono" : ""}`}
       />
       {hint && (
         <p id={hintId} className="text-sm text-muted">
           {hint}
         </p>
       )}
-      {error && (
-        <p
-          id={errorId}
-          className="flex items-center gap-2 text-sm font-semibold text-blocked"
-        >
-          <StatusIcon name="cross" />
-          {error}
-        </p>
-      )}
+      {error && <ErrorMessage id={errorId}>{error}</ErrorMessage>}
     </div>
   );
 }

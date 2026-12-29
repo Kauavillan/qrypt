@@ -53,11 +53,17 @@ const qrCode = (overrides: Partial<typeof qrCodes.$inferInsert> = {}) => ({
   ...overrides,
 });
 
+const user = (email: string) => ({
+  email,
+  displayName: "Ana",
+  passwordHash: "nenhum",
+});
+
 beforeAll(async () => {
   ({ db, close } = await createTestDatabase());
   const [first, second] = await db
     .insert(users)
-    .values([{ email: "ana@exemplo.com" }, { email: "bia@exemplo.com" }])
+    .values([user("ana@exemplo.com"), user("bia@exemplo.com")])
     .returning();
   ana = first.id;
   bia = second.id;
@@ -79,7 +85,7 @@ describe("ambiente", () => {
 describe("contas", () => {
   it("recusa e-mail repetido", async () => {
     await rejects(
-      db.insert(users).values({ email: "ana@exemplo.com" }),
+      db.insert(users).values(user("ana@exemplo.com")),
       UNIQUE,
       "users_email_unique",
     );
@@ -87,7 +93,7 @@ describe("contas", () => {
 
   it("recusa e-mail com maiúsculas, que duplicaria a conta", async () => {
     await rejects(
-      db.insert(users).values({ email: "Ana@exemplo.com" }),
+      db.insert(users).values(user("Ana@exemplo.com")),
       CHECK,
       "users_email_lowercase",
     );

@@ -4,6 +4,14 @@ import { authoritativeResolver } from "./domain-ownership/infra/authoritative-re
 import { dohResolvers } from "./domain-ownership/infra/doh-resolver";
 import { saveProof } from "./domain-ownership/infra/proof-repository";
 
+export { createAccount, signIn } from "./accounts/account.service";
+export { emailSchema } from "./accounts/email";
+export {
+  displayNameSchema,
+  newPasswordSchema,
+  passwordSchema,
+} from "./accounts/fields";
+export { requestOtp } from "./accounts/otp.service";
 export { generateToken } from "./domain-ownership/application/generate-token";
 export {
   normalizeHostname,

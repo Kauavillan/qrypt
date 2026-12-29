@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
+// As fontes ficam em `public/` porque os e-mails também as carregam.
 const atkinson = localFont({
-  src: "./fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2",
+  src: "../../public/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2",
   variable: "--font-atkinson",
   weight: "200 800",
   // Para aparelhos sem Arial, a base do ajuste automático.
@@ -11,7 +12,7 @@ const atkinson = localFont({
 });
 
 const atkinsonMono = localFont({
-  src: "./fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2",
+  src: "../../public/fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2",
   variable: "--font-atkinson-mono",
   weight: "200 800",
   // O ajuste automático usa uma fonte proporcional como reserva.

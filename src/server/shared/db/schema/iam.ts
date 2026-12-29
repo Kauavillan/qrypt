@@ -18,7 +18,9 @@ export const users = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     email: text("email").notNull().unique(),
-    displayName: text("display_name"),
+    displayName: text("display_name").notNull(),
+    /** Algoritmo, parâmetros, sal e hash. A senha em si nunca é gravada. */
+    passwordHash: text("password_hash").notNull(),
     status: text("status", { enum: USER_STATUSES }).notNull().default("ATIVA"),
     sessionVersion: integer("session_version").notNull().default(1),
     createdAt: createdAt(),

@@ -1,8 +1,24 @@
 import "server-only";
 import { unstable_rethrow } from "next/navigation";
-import { toErrorResponse } from "./errors";
+import type { z } from "zod";
+import { AppError, toErrorResponse } from "./errors";
 import { createLogger, requestIdFrom, type Logger } from "./logger";
 import { assertTrustedOrigin } from "./origin";
+
+/**
+ * Lê o corpo em JSON e o valida. Corpo ilegível ou fora do formato vira `400`
+ * com a mensagem informada.
+ */
+export async function parseBody<Schema extends z.ZodType>(
+  request: Request,
+  schema: Schema,
+  message: string,
+): Promise<z.output<Schema>> {
+  const body: unknown = await request.json().catch(() => undefined);
+  const parsed = schema.safeParse(body);
+  if (parsed.success) return parsed.data;
+  throw new AppError("INVALID_REQUEST", message);
+}
 
 type Handler<Context> = (
   request: Request,

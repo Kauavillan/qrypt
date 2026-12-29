@@ -38,6 +38,11 @@ const nextConfig: NextConfig = {
         source: "/go/:path*",
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       },
+      // Os e-mails carregam as fontes de outra origem.
+      {
+        source: "/fonts/:path*",
+        headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
+      },
     ];
   },
   // No desenvolvimento, o Next imprimiria os argumentos de cada Server Action,

@@ -13,6 +13,14 @@ export const config = {
     maxAttempts: 5,
     resendIntervalMs: MINUTE,
   },
+  email: { timeoutMs: 10 * SECOND },
+  account: { displayNameMaxLength: 120 },
+  password: {
+    minLength: 8,
+    maxLength: 128,
+    /** Parâmetros do scrypt. Com estes, cada cálculo usa 32 MiB. */
+    scrypt: { cost: 2 ** 15, blockSize: 8, parallelization: 3 },
+  },
   session: { ttlMs: 8 * HOUR },
   domainOwnership: {
     pendingTokenTtlMs: 7 * DAY,
@@ -27,6 +35,7 @@ export const config = {
   rateLimits: {
     otpRequest: { limit: 5, windowMs: HOUR },
     otpVerify: { limit: 20, windowMs: HOUR },
+    login: { limit: 10, windowMs: 15 * MINUTE },
     dnsCheck: { limit: 1, windowMs: 30 * SECOND },
     issuance: { limit: 20, windowMs: HOUR },
     verify: { limit: 120, windowMs: MINUTE },
