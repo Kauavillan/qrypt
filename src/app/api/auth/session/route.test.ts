@@ -1,11 +1,12 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { requireApiSession } from "@/server/modules/iam";
 import type { Database } from "@/server/shared/db/client";
 import { rateLimits } from "@/server/shared/db/schema";
 import { createTestDatabase } from "@/server/shared/db/testing";
 import { testEnv } from "../../../../../tests/test-env";
 import { POST as createAccount } from "../account/route";
 import { POST as sendCode } from "../otp/route";
-import { POST } from "./route";
+import { DELETE, POST } from "./route";
 
 // As rotas usam a conexão padrão, aqui apontada para o banco de teste.
 const connection = vi.hoisted(() => ({ db: undefined as unknown }));
@@ -53,7 +54,7 @@ const observable = async (response: Response) => ({
 });
 
 describe("POST /api/auth/session", () => {
-  it("aceita o e-mail e a senha, ainda sem sessão", async () => {
+  it("abre a sessão com o e-mail e a senha", async () => {
     const response = await enter({
       email: " ANA@exemplo.com.br ",
       password: PASSWORD,
@@ -61,7 +62,24 @@ describe("POST /api/auth/session", () => {
 
     expect(response.status).toBe(204);
     expect(response.headers.get("cache-control")).toBe("no-store");
-    expect(response.headers.get("set-cookie")).toBeNull();
+    const [pair, ...attributes] = response.headers
+      .get("set-cookie")!
+      .split("; ");
+    expect(pair).toMatch(/^qrypt_session=[\w-]+\.[\w-]+\.[\w-]+$/);
+    expect(attributes.map((item) => item.toLowerCase())).toEqual(
+      expect.arrayContaining([
+        "path=/",
+        "max-age=28800",
+        "secure",
+        "httponly",
+        "samesite=lax",
+      ]),
+    );
+    expect(attributes.join()).not.toMatch(/domain=/i);
+    const next = new Request(testEnv.APP_URL, { headers: { cookie: pair } });
+    await expect(requireApiSession(next)).resolves.toEqual({
+      userId: expect.any(String),
+    });
   });
 
   it("responde o mesmo para senha errada e e-mail sem conta", async () => {
@@ -100,5 +118,34 @@ describe("POST /api/auth/session", () => {
     );
 
     expect(response.status).toBe(403);
+    expect(response.headers.get("set-cookie")).toBeNull();
+  });
+});
+
+describe("DELETE /api/auth/session", () => {
+  const leave = (origin: string = testEnv.APP_URL) =>
+    DELETE(
+      new Request(`${testEnv.APP_URL}/api/auth/session`, {
+        method: "DELETE",
+        headers: { origin },
+      }),
+      {},
+    );
+
+  it("apaga o cookie, mesmo sem uma sessão válida", async () => {
+    const response = await leave();
+
+    expect(response.status).toBe(204);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    const cookie = response.headers.get("set-cookie")!;
+    expect(cookie).toMatch(/^qrypt_session=;/);
+    expect(cookie).toMatch(/max-age=0/i);
+  });
+
+  it("não encerra a sessão a pedido de outro site", async () => {
+    const response = await leave("https://golpe.example");
+
+    expect(response.status).toBe(403);
+    expect(response.headers.get("set-cookie")).toBeNull();
   });
 });

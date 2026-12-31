@@ -13,6 +13,12 @@ export {
 } from "./accounts/fields";
 export { requestOtp } from "./accounts/otp.service";
 export { generateToken } from "./domain-ownership/application/generate-token";
+export { requireApiSession, requireSession } from "./session/guards";
+export {
+  clearSessionCookie,
+  setSessionCookie,
+} from "./session/session-cookie";
+export type { AuthenticatedUser } from "./session/session.service";
 export {
   normalizeHostname,
   recordName,

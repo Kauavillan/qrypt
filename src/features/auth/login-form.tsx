@@ -6,7 +6,6 @@ import { Button, buttonClassName } from "@/components/ui/button";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { Field } from "@/components/ui/field";
 import { postJson } from "./post-json";
-import { ResultScreen } from "./result-screen";
 
 export function LoginForm() {
   const [email, setEmail] = useState("");
@@ -17,7 +16,6 @@ export function LoginForm() {
   /** Recusa que não é de um campo só, como e-mail ou senha incorretos. */
   const [formError, setFormError] = useState<string>();
   const [pending, setPending] = useState(false);
-  const [done, setDone] = useState(false);
   const emailInput = useRef<HTMLInputElement>(null);
   const passwordInput = useRef<HTMLInputElement>(null);
 
@@ -39,22 +37,14 @@ export function LoginForm() {
       email: address,
       password,
     });
+    // O botão segue ocupado até a página mudar. `replace` tira o login do
+    // histórico, e a carga completa descarta o que era de outra conta.
+    if (result.ok) return window.location.replace("/dominios");
     setPending(false);
-    if (result.ok) return setDone(true);
     setFormError(result.message);
     // Só uma senha recusada é apagada; nas outras falhas ela pode ser reenviada.
     if (result.code === "INVALID_CREDENTIALS") setPassword("");
     passwordInput.current?.focus();
-  }
-
-  if (done) {
-    return (
-      <div className="px-6 py-8">
-        <ResultScreen title="Acesso confirmado">
-          <p>A área do emissor ainda está em construção.</p>
-        </ResultScreen>
-      </div>
-    );
   }
 
   return (

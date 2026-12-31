@@ -32,6 +32,10 @@ const open = (page: Page) =>
 
 test("entra com o e-mail e a senha", async ({ page }) => {
   const received = await stubApi(page);
+  // Sem banco no teste, o painel é substituído por uma página qualquer.
+  await page.route("**/dominios", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<h1>Painel</h1>" }),
+  );
   await open(page);
 
   await emailField(page).fill("  Ana@Exemplo.com.br ");
@@ -45,9 +49,7 @@ test("entra com o e-mail e a senha", async ({ page }) => {
   await passwordField(page).fill(PASSWORD);
   await passwordField(page).press("Enter");
 
-  await expect(
-    page.getByRole("heading", { name: "Acesso confirmado" }),
-  ).toBeFocused();
+  await expect(page).toHaveURL(/\/dominios$/);
   expect(received.at(-1)).toEqual({ email: EMAIL, password: PASSWORD });
 });
 
