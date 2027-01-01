@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { Field } from "@/components/ui/field";
+import { hasReadableName } from "./readable-name";
 import { requestCode, type CodeRequest } from "./request-code";
 
 export interface AccountDetails {
@@ -70,10 +71,8 @@ export function DetailsStep({
     const { name, password, confirmation } = details;
     const { passwordMinLength, passwordMaxLength } = rules;
     const email = input("email");
-    // Espaços de largura zero e afins não contam como nome.
-    const visibleName = name.replace(/\p{Default_Ignorable_Code_Point}/gu, "");
     return {
-      name: /[\p{L}\p{N}]/u.test(visibleName) ? undefined : "Informe seu nome.",
+      name: hasReadableName(name) ? undefined : "Informe seu nome.",
       email:
         email?.value && email.validity.valid
           ? undefined

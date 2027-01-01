@@ -12,6 +12,11 @@ export {
   passwordSchema,
 } from "./accounts/fields";
 export { requestOtp } from "./accounts/otp.service";
+export {
+  getProfile,
+  updateProfile,
+  type Profile,
+} from "./accounts/profile.service";
 export { generateToken } from "./domain-ownership/application/generate-token";
 export { requireApiSession, requireSession } from "./session/guards";
 export {

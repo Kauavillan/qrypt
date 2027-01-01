@@ -6,11 +6,21 @@ interface ErrorBody {
   error: { code: string; message: string };
 }
 
+export const postJson = (url: string, body: object) =>
+  sendJson("POST", url, body);
+
+export const patchJson = (url: string, body: object) =>
+  sendJson("PATCH", url, body);
+
 /** Envia JSON à API e devolve o resultado, sem nunca lançar erro. */
-export async function postJson(url: string, body: object): Promise<ApiResult> {
+async function sendJson(
+  method: "POST" | "PATCH",
+  url: string,
+  body: object,
+): Promise<ApiResult> {
   try {
     const response = await fetch(url, {
-      method: "POST",
+      method,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });

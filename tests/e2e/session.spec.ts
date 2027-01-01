@@ -10,6 +10,14 @@ test("o painel pede o login a quem não entrou", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Entrar" })).toBeVisible();
 });
 
+test("o perfil pede o login a quem não entrou", async ({ page, request }) => {
+  await page.goto("/perfil");
+
+  await expect(page).toHaveURL(/\/login$/);
+  // A rota também: sem sessão, responde antes de chegar ao banco.
+  expect((await request.get("/api/me")).status()).toBe(401);
+});
+
 test("um cookie forjado não abre o painel", async ({
   page,
   context,
