@@ -10,25 +10,25 @@ interface BadgeStyle {
 /** Texto, cor e ícone de cada estado exibido. */
 export const STATUS_BADGES = {
   domain: {
-    PENDENTE: { label: "Pendente", tone: "pending", icon: "clock" },
-    ATIVO: { label: "Ativo", tone: "verified", icon: "check" },
-    SUSPENSO: { label: "Suspenso", tone: "pending", icon: "pause" },
-    REJEITADO: { label: "Rejeitado", tone: "blocked", icon: "cross" },
+    PENDING: { label: "Pendente", tone: "pending", icon: "clock" },
+    ACTIVE: { label: "Ativo", tone: "verified", icon: "check" },
+    SUSPENDED: { label: "Suspenso", tone: "pending", icon: "pause" },
+    REJECTED: { label: "Rejeitado", tone: "blocked", icon: "cross" },
   },
   qrCode: {
-    EM_ANALISE: { label: "Em análise", tone: "pending", icon: "clock" },
-    ATIVO: { label: "Ativo", tone: "verified", icon: "check" },
-    PAUSADO: { label: "Pausado", tone: "pending", icon: "pause" },
-    REVOGADO: { label: "Revogado", tone: "blocked", icon: "cross" },
-    RECUSADO: { label: "Recusado", tone: "blocked", icon: "cross" },
+    UNDER_REVIEW: { label: "Em análise", tone: "pending", icon: "clock" },
+    ACTIVE: { label: "Ativo", tone: "verified", icon: "check" },
+    PAUSED: { label: "Pausado", tone: "pending", icon: "pause" },
+    REVOKED: { label: "Revogado", tone: "blocked", icon: "cross" },
+    REFUSED: { label: "Recusado", tone: "blocked", icon: "cross" },
   },
   trust: {
-    POSSE_VERIFICADA: {
+    VERIFIED_OWNERSHIP: {
       label: "Posse verificada",
       tone: "verified",
       icon: "check",
     },
-    DOMINIO_RECONHECIDO: {
+    RECOGNIZED_DOMAIN: {
       label: "Domínio reconhecido",
       tone: "recognized",
       icon: "info",

@@ -17,17 +17,17 @@ const badges = Object.entries(STATUS_BADGES).flatMap(([kind, statuses]) =>
 describe("StatusBadge", () => {
   it("cobre todos os estados exibidos", () => {
     expect(badges.map((badge) => badge.name)).toEqual([
-      "domain.PENDENTE",
-      "domain.ATIVO",
-      "domain.SUSPENSO",
-      "domain.REJEITADO",
-      "qrCode.EM_ANALISE",
-      "qrCode.ATIVO",
-      "qrCode.PAUSADO",
-      "qrCode.REVOGADO",
-      "qrCode.RECUSADO",
-      "trust.POSSE_VERIFICADA",
-      "trust.DOMINIO_RECONHECIDO",
+      "domain.PENDING",
+      "domain.ACTIVE",
+      "domain.SUSPENDED",
+      "domain.REJECTED",
+      "qrCode.UNDER_REVIEW",
+      "qrCode.ACTIVE",
+      "qrCode.PAUSED",
+      "qrCode.REVOKED",
+      "qrCode.REFUSED",
+      "trust.VERIFIED_OWNERSHIP",
+      "trust.RECOGNIZED_DOMAIN",
     ]);
   });
 
@@ -35,9 +35,9 @@ describe("StatusBadge", () => {
     const green = badges.filter((badge) => badge.tone === "verified");
 
     expect(green.map((badge) => badge.name)).toEqual([
-      "domain.ATIVO",
-      "qrCode.ATIVO",
-      "trust.POSSE_VERIFICADA",
+      "domain.ACTIVE",
+      "qrCode.ACTIVE",
+      "trust.VERIFIED_OWNERSHIP",
     ]);
   });
 

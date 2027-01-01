@@ -131,7 +131,7 @@ describe("PATCH /api/me", () => {
     const response = await save({
       displayName: "Nome Novo",
       email: "outro@exemplo.com.br",
-      status: "BANIDA",
+      status: "BANNED",
       sessionVersion: 9,
       id: biaId,
       userId: biaId,

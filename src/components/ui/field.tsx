@@ -1,5 +1,6 @@
 import { useId, type ComponentProps } from "react";
 import { ErrorMessage } from "./error-message";
+import { PasswordInput } from "./password-input";
 
 type FieldProps = ComponentProps<"input"> & {
   label: string;
@@ -29,13 +30,14 @@ export function Field({
   const describedBy = [props["aria-describedby"], hintId, errorId]
     .filter(Boolean)
     .join(" ");
+  const Input = props.type === "password" ? PasswordInput : "input";
 
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
       <label htmlFor={inputId} className="font-semibold">
         {label}
       </label>
-      <input
+      <Input
         {...props}
         id={inputId}
         aria-invalid={error ? true : props["aria-invalid"]}

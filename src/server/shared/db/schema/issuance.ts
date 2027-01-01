@@ -31,7 +31,7 @@ export const qrCodes = pgTable(
     destinationUrl: text("destination_url").notNull(),
     status: text("status", { enum: QR_CODE_STATUSES })
       .notNull()
-      .default("EM_ANALISE"),
+      .default("UNDER_REVIEW"),
     statusReason: text("status_reason"),
     keyVersion: integer("key_version"),
     issuedAt: instant("issued_at"),
@@ -55,11 +55,11 @@ export const qrCodes = pgTable(
     check("qr_codes_trust_type_valid", oneOf(t.trustType, TRUST_TYPES)),
     check(
       "qr_codes_target_matches_trust_type",
-      sql`(${t.trustType} = 'POSSE_VERIFICADA' and ${t.domainId} is not null and ${t.recognizedDomain} is null) or (${t.trustType} = 'DOMINIO_RECONHECIDO' and ${t.domainId} is null and ${t.recognizedDomain} is not null)`,
+      sql`(${t.trustType} = 'VERIFIED_OWNERSHIP' and ${t.domainId} is not null and ${t.recognizedDomain} is null) or (${t.trustType} = 'RECOGNIZED_DOMAIN' and ${t.domainId} is null and ${t.recognizedDomain} is not null)`,
     ),
     check(
       "qr_codes_usable_requires_issuance",
-      sql`${t.status} not in ('ATIVO', 'PAUSADO') or (${t.issuedAt} is not null and ${t.keyVersion} is not null)`,
+      sql`${t.status} not in ('ACTIVE', 'PAUSED') or (${t.issuedAt} is not null and ${t.keyVersion} is not null)`,
     ),
   ],
 );

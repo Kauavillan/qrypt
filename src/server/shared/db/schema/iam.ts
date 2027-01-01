@@ -21,7 +21,7 @@ export const users = pgTable(
     displayName: text("display_name").notNull(),
     /** Algoritmo, parâmetros, sal e hash. A senha em si nunca é gravada. */
     passwordHash: text("password_hash").notNull(),
-    status: text("status", { enum: USER_STATUSES }).notNull().default("ATIVA"),
+    status: text("status", { enum: USER_STATUSES }).notNull().default("ACTIVE"),
     sessionVersion: integer("session_version").notNull().default(1),
     createdAt: createdAt(),
   },
@@ -64,7 +64,7 @@ export const domains = pgTable(
     registrableDomain: text("registrable_domain").notNull(),
     status: text("status", { enum: DOMAIN_STATUSES })
       .notNull()
-      .default("PENDENTE"),
+      .default("PENDING"),
     statusReason: text("status_reason"),
     token: text("token").notNull(),
     tokenExpiresAt: instant("token_expires_at").notNull(),
@@ -95,7 +95,7 @@ export const domains = pgTable(
     check("domains_status_valid", oneOf(t.status, DOMAIN_STATUSES)),
     check(
       "domains_active_requires_ownership",
-      sql`${t.status} <> 'ATIVO' or ${t.ownershipVerifiedAt} is not null`,
+      sql`${t.status} <> 'ACTIVE' or ${t.ownershipVerifiedAt} is not null`,
     ),
     check("domains_dns_failures_positive", sql`${t.dnsFailureCount} >= 0`),
   ],

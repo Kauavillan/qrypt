@@ -85,7 +85,7 @@ export async function signIn(
     );
   }
   // Só quem sabe a senha descobre que a conta está bloqueada.
-  if (account.status !== "ATIVA") {
+  if (account.status !== "ACTIVE") {
     throw new AppError(
       "ACCOUNT_BLOCKED",
       "Esta conta não pode acessar o sistema.",

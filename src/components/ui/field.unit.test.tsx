@@ -51,6 +51,24 @@ describe("Field", () => {
     expect(attribute("input", "aria-invalid")).toBe("true");
   });
 
+  it("esconde a senha até o botão ser acionado", () => {
+    const { host, attribute } = render(
+      <Field id="senha" label="Senha" type="password" />,
+    );
+
+    expect(attribute("input", "type")).toBe("password");
+    expect(attribute("button", "type")).toBe("button");
+    expect(attribute("button", "aria-label")).toBe("Mostrar senha");
+    expect(attribute("button", "aria-controls")).toBe("senha");
+    expect(host).toContain('data-icon="eye-open"');
+  });
+
+  it("só põe o botão no campo de senha", () => {
+    expect(render(<Field label="E-mail" type="email" />).host).not.toContain(
+      "<button",
+    );
+  });
+
   it("mostra o erro com cor, ícone e texto", () => {
     const { host } = render(<Field label="Token" error="Token inválido." />);
 

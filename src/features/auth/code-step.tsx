@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { Field } from "@/components/ui/field";
 import { StatusIcon } from "@/components/ui/status-icon";
-import { postJson } from "./post-json";
+import { postJson } from "@/features/shared/post-json";
 import { requestCode } from "./request-code";
 
 /** Continua verdadeiro depois que o reenvio volta a ser permitido. */

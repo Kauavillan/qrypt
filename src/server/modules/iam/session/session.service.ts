@@ -26,7 +26,7 @@ export async function authenticate(
     .select({ status: users.status, sessionVersion: users.sessionVersion })
     .from(users)
     .where(eq(users.id, session.userId));
-  if (account?.status !== "ATIVA") return undefined;
+  if (account?.status !== "ACTIVE") return undefined;
   if (account.sessionVersion !== session.sessionVersion) return undefined;
   return { userId: session.userId };
 }

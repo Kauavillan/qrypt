@@ -85,7 +85,7 @@ describe("rota protegida", () => {
 
   it.each<[string, Partial<typeof users.$inferInsert>]>([
     ["a versão das sessões mudou", { sessionVersion: 2 }],
-    ["a conta foi banida", { status: "BANIDA" }],
+    ["a conta foi banida", { status: "BANNED" }],
   ])("responde 401 a um token autêntico quando %s", async (_, change) => {
     const caio = await account(`${crypto.randomUUID()}@exemplo.com.br`);
 

@@ -5,6 +5,7 @@ import {
   type Verdict,
 } from "@/server/shared/states";
 import {
+  currentState,
   isDomainUsable,
   registerDomain,
   transitionDomain,
@@ -18,7 +19,7 @@ const justBefore = new Date(deadline.getTime() - 1);
 const newDeadline = new Date("2026-03-20T12:00:00.000Z");
 
 const pending: DomainState = {
-  status: "PENDENTE",
+  status: "PENDING",
   statusReason: null,
   ownershipVerifiedAt: null,
   tokenExpiresAt: deadline,
@@ -28,22 +29,22 @@ const pending: DomainState = {
 const situations = {
   pending,
   pendingProven: { ...pending, ownershipVerifiedAt: proofAt },
-  active: { ...pending, status: "ATIVO", ownershipVerifiedAt: proofAt },
-  suspended: { ...pending, status: "SUSPENSO" },
+  active: { ...pending, status: "ACTIVE", ownershipVerifiedAt: proofAt },
+  suspended: { ...pending, status: "SUSPENDED" },
   suspendedProven: {
     ...pending,
-    status: "SUSPENSO",
+    status: "SUSPENDED",
     ownershipVerifiedAt: proofAt,
   },
   expired: {
     ...pending,
-    status: "REJEITADO",
-    statusReason: "TOKEN_EXPIRADO",
+    status: "REJECTED",
+    statusReason: "TOKEN_EXPIRED",
   },
   malicious: {
     ...pending,
-    status: "REJEITADO",
-    statusReason: "REPUTACAO",
+    status: "REJECTED",
+    statusReason: "REPUTATION",
     ownershipVerifiedAt: proofAt,
   },
 } satisfies Record<string, DomainState>;
@@ -57,9 +58,9 @@ const events = {
   provenInTime: { type: "OWNERSHIP_PROVEN", at: justBefore },
   provenLate: { type: "OWNERSHIP_PROVEN", at: deadline },
   lost: { type: "OWNERSHIP_LOST" },
-  clean: reputation("LIMPO"),
-  inconclusive: reputation("INCONCLUSIVO"),
-  malicious: reputation("MALICIOSO"),
+  clean: reputation("CLEAN"),
+  inconclusive: reputation("INCONCLUSIVE"),
+  malicious: reputation("MALICIOUS"),
   expiryTooEarly: { type: "TOKEN_EXPIRED", at: justBefore },
   expiry: { type: "TOKEN_EXPIRED", at: deadline },
   renewal: { type: "TOKEN_RENEWED", tokenExpiresAt: newDeadline },
@@ -76,8 +77,8 @@ interface Allowed {
 }
 
 const rejectedByReputation = {
-  status: "REJEITADO",
-  statusReason: "REPUTACAO",
+  status: "REJECTED",
+  statusReason: "REPUTATION",
 } as const;
 
 /** Lista completa: o que não está aqui é proibido. */
@@ -91,9 +92,9 @@ const allowed: Allowed[] = [
   {
     from: "pending",
     on: "expiry",
-    changes: { status: "REJEITADO", statusReason: "TOKEN_EXPIRADO" },
+    changes: { status: "REJECTED", statusReason: "TOKEN_EXPIRED" },
   },
-  { from: "pendingProven", on: "clean", changes: { status: "ATIVO" } },
+  { from: "pendingProven", on: "clean", changes: { status: "ACTIVE" } },
   {
     from: "pendingProven",
     on: "lost",
@@ -103,7 +104,7 @@ const allowed: Allowed[] = [
   {
     from: "active",
     on: "lost",
-    changes: { status: "SUSPENSO", ownershipVerifiedAt: null },
+    changes: { status: "SUSPENDED", ownershipVerifiedAt: null },
   },
   {
     from: "active",
@@ -128,7 +129,7 @@ const allowed: Allowed[] = [
     changes: rejectedByReputation,
     revokeCodes: true,
   },
-  { from: "suspendedProven", on: "clean", changes: { status: "ATIVO" } },
+  { from: "suspendedProven", on: "clean", changes: { status: "ACTIVE" } },
   {
     from: "suspendedProven",
     on: "lost",
@@ -144,7 +145,7 @@ const allowed: Allowed[] = [
     from: "expired",
     on: "renewal",
     changes: {
-      status: "PENDENTE",
+      status: "PENDING",
       statusReason: null,
       tokenExpiresAt: newDeadline,
     },
@@ -183,8 +184,8 @@ describe("estados do domínio", () => {
   });
 
   it.each<[Situation, DomainStatus]>([
-    ["active", "SUSPENSO"],
-    ["pendingProven", "PENDENTE"],
+    ["active", "SUSPENDED"],
+    ["pendingProven", "PENDING"],
   ])("não ativa %s com uma posse que se perdeu", (from, status) => {
     const after = [
       events.lost,
@@ -199,7 +200,24 @@ describe("estados do domínio", () => {
     expect(after).toMatchObject({ status, ownershipVerifiedAt: null });
   });
 
+  it("mostra como rejeitado o pendente cujo token já venceu", () => {
+    expect(currentState(situations.pending, deadline)).toMatchObject({
+      status: "REJECTED",
+      statusReason: "TOKEN_EXPIRED",
+    });
+  });
+
+  it.each<[Situation, Date]>([
+    ["pending", justBefore],
+    ["pendingProven", newDeadline],
+    ["active", newDeadline],
+    ["suspended", newDeadline],
+    ["malicious", newDeadline],
+  ])("não muda %s só porque o tempo passou", (from, now) => {
+    expect(currentState(situations[from], now)).toEqual(situations[from]);
+  });
+
   it("só permite usar o domínio ativo", () => {
-    expect(DOMAIN_STATUSES.filter(isDomainUsable)).toEqual(["ATIVO"]);
+    expect(DOMAIN_STATUSES.filter(isDomainUsable)).toEqual(["ACTIVE"]);
   });
 });

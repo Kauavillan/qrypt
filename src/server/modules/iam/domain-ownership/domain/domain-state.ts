@@ -1,7 +1,7 @@
 import "server-only";
 import type { DomainStatus, Verdict } from "@/server/shared/states";
 
-export type DomainStatusReason = "TOKEN_EXPIRADO" | "REPUTACAO";
+export type DomainStatusReason = "TOKEN_EXPIRED" | "REPUTATION";
 
 export interface DomainState {
   status: DomainStatus;
@@ -28,7 +28,7 @@ export interface DomainTransition {
 
 export function registerDomain(tokenExpiresAt: Date): DomainState {
   return {
-    status: "PENDENTE",
+    status: "PENDING",
     statusReason: null,
     ownershipVerifiedAt: null,
     tokenExpiresAt,
@@ -37,7 +37,7 @@ export function registerDomain(tokenExpiresAt: Date): DomainState {
 
 /** Só um domínio ativo permite emitir e redirecionar. */
 export function isDomainUsable(status: DomainStatus): boolean {
-  return status === "ATIVO";
+  return status === "ACTIVE";
 }
 
 const change = (
@@ -48,18 +48,18 @@ const change = (
 
 /** Estados que aguardam posse e reputação para ficarem ativos. */
 const awaitsApproval = ({ status }: DomainState) =>
-  status === "PENDENTE" || status === "SUSPENSO";
+  status === "PENDING" || status === "SUSPENDED";
 
 function proveOwnership(state: DomainState, at: Date) {
   if (!awaitsApproval(state) || state.ownershipVerifiedAt) return null;
   // Pendente só comprova no prazo do token; suspenso já teve o token aceito.
-  if (state.status === "PENDENTE" && at >= state.tokenExpiresAt) return null;
+  if (state.status === "PENDING" && at >= state.tokenExpiresAt) return null;
   return change(state, { ownershipVerifiedAt: at });
 }
 
 function loseOwnership(state: DomainState) {
-  if (state.status === "ATIVO")
-    return change(state, { status: "SUSPENSO", ownershipVerifiedAt: null });
+  if (state.status === "ACTIVE")
+    return change(state, { status: "SUSPENDED", ownershipVerifiedAt: null });
   // Antes de ativar, perder o registro desfaz a comprovação.
   if (awaitsApproval(state) && state.ownershipVerifiedAt)
     return change(state, { ownershipVerifiedAt: null });
@@ -68,37 +68,37 @@ function loseOwnership(state: DomainState) {
 
 function applyVerdict(state: DomainState, verdict: Verdict) {
   switch (verdict) {
-    case "LIMPO":
+    case "CLEAN":
       // É preciso ter a posse comprovada.
       return awaitsApproval(state) && state.ownershipVerifiedAt
-        ? change(state, { status: "ATIVO", statusReason: null })
+        ? change(state, { status: "ACTIVE", statusReason: null })
         : null;
-    case "MALICIOSO":
-      if (state.status === "REJEITADO") return null;
+    case "MALICIOUS":
+      if (state.status === "REJECTED") return null;
       return change(
         state,
-        { status: "REJEITADO", statusReason: "REPUTACAO" },
+        { status: "REJECTED", statusReason: "REPUTATION" },
         // Um domínio pendente nunca chegou a emitir códigos.
-        state.status !== "PENDENTE",
+        state.status !== "PENDING",
       );
-    case "INCONCLUSIVO":
+    case "INCONCLUSIVE":
       return null;
   }
 }
 
 function expireToken(state: DomainState, at: Date) {
-  if (state.status !== "PENDENTE" || state.ownershipVerifiedAt) return null;
+  if (state.status !== "PENDING" || state.ownershipVerifiedAt) return null;
   if (at < state.tokenExpiresAt) return null;
   return change(state, {
-    status: "REJEITADO",
-    statusReason: "TOKEN_EXPIRADO",
+    status: "REJECTED",
+    statusReason: "TOKEN_EXPIRED",
   });
 }
 
 function renewToken(state: DomainState, tokenExpiresAt: Date) {
   // Reprovado por reputação não volta a ficar pendente.
-  if (state.statusReason !== "TOKEN_EXPIRADO") return null;
-  if (state.status !== "REJEITADO") return null;
+  if (state.statusReason !== "TOKEN_EXPIRED") return null;
+  if (state.status !== "REJECTED") return null;
   return change(state, registerDomain(tokenExpiresAt));
 }
 
@@ -122,4 +122,12 @@ export function transitionDomain(
     case "TOKEN_RENEWED":
       return renewToken(state, event.tokenExpiresAt);
   }
+}
+
+/**
+ * O estado que vale agora: o prazo do token pode ter passado sem que isso
+ * tenha sido gravado.
+ */
+export function currentState(state: DomainState, now: Date): DomainState {
+  return transitionDomain(state, { type: "TOKEN_EXPIRED", at: now })?.state ?? state;
 }

@@ -18,6 +18,30 @@ test("o perfil pede o login a quem não entrou", async ({ page, request }) => {
   expect((await request.get("/api/me")).status()).toBe(401);
 });
 
+test("os domínios pedem o login a quem não entrou", async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  const domain = "3f0c2f0e-6f55-4a8a-9d6b-0b8d3a2f9c11";
+  for (const path of ["/dominios/novo", `/dominios/${domain}`]) {
+    await page.goto(path);
+
+    await expect(page).toHaveURL(/\/login$/);
+  }
+
+  const headers = { origin: baseURL! };
+  const answers = await Promise.all([
+    request.get("/api/domains"),
+    request.get(`/api/domains/${domain}`),
+    request.post("/api/domains", { headers, data: { hostname: "a.com.br" } }),
+    request.post(`/api/domains/${domain}/token`, { headers }),
+  ]);
+  expect(answers.map((answer) => answer.status())).toEqual([
+    401, 401, 401, 401,
+  ]);
+});
+
 test("um cookie forjado não abre o painel", async ({
   page,
   context,

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { Field } from "@/components/ui/field";
 import { StatusIcon } from "@/components/ui/status-icon";
-import { patchJson } from "./post-json";
+import { patchJson } from "@/features/shared/post-json";
 import { hasReadableName } from "./readable-name";
 
 interface ProfileFormProps {

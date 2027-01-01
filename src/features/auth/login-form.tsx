@@ -5,7 +5,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { Field } from "@/components/ui/field";
-import { postJson } from "./post-json";
+import { postJson } from "@/features/shared/post-json";
 
 export function LoginForm() {
   const [email, setEmail] = useState("");

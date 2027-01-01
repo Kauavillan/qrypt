@@ -15,6 +15,13 @@
       "when": 1798427776728,
       "tag": "0001_account_password",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798827744712,
+      "tag": "0002_english_values",
+      "breakpoints": true
     }
   ]
 }

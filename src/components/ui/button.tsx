@@ -20,7 +20,7 @@ type ButtonProps = ComponentProps<"button"> & {
 export function buttonClassName(
   variant: keyof typeof BUTTON_VARIANTS = "primary",
 ) {
-  return `inline-flex min-h-12 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-lg border font-semibold enabled:hover:underline disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-70 ${BUTTON_VARIANTS[variant]}`;
+  return `inline-flex min-h-12 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-lg border font-semibold not-disabled:hover:underline disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-70 ${BUTTON_VARIANTS[variant]}`;
 }
 
 /** `className` serve só para posicionar o botão, não para mudar a aparência. */

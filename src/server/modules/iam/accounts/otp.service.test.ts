@@ -45,7 +45,7 @@ const confirm = (code: string, email = EMAIL, password = PASSWORD) =>
 const enter = (email = EMAIL, password = PASSWORD) =>
   signIn({ email, password }, { db, clock });
 
-async function insertAccount(status: "ATIVA" | "BANIDA" = "ATIVA") {
+async function insertAccount(status: "ACTIVE" | "BANNED" = "ACTIVE") {
   const passwordHash = await hashPassword(PASSWORD);
   const [account] = await db
     .insert(users)
@@ -187,7 +187,7 @@ describe("confirmação do código", () => {
       id: session.userId,
       email: EMAIL,
       displayName: NAME,
-      status: "ATIVA",
+      status: "ACTIVE",
     });
     expect(account.passwordHash).not.toContain(PASSWORD);
     expect(await verifyPassword(PASSWORD, account.passwordHash)).toBe(true);
@@ -360,7 +360,7 @@ describe("entrada com e-mail e senha", () => {
   });
 
   it("só diz que a conta está bloqueada a quem sabe a senha", async () => {
-    await insertAccount("BANIDA");
+    await insertAccount("BANNED");
 
     await expect(enter(EMAIL, "senha errada")).rejects.toMatchObject({
       code: "INVALID_CREDENTIALS",

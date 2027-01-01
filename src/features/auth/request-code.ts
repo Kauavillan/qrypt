@@ -1,4 +1,4 @@
-import { postJson } from "./post-json";
+import { postJson } from "@/features/shared/post-json";
 
 export type CodeRequest =
   | { sent: true; waitSeconds: number; alreadySent: boolean }

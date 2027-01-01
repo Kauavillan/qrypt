@@ -18,6 +18,16 @@ export {
   type Profile,
 } from "./accounts/profile.service";
 export { generateToken } from "./domain-ownership/application/generate-token";
+export type {
+  DomainDetail,
+  DomainSummary,
+} from "./domain-ownership/application/domains";
+export {
+  addDomain,
+  getDomain,
+  listDomains,
+  renewDomainToken,
+} from "./domain-ownership/domains";
 export { requireApiSession, requireSession } from "./session/guards";
 export {
   clearSessionCookie,

@@ -75,7 +75,7 @@ describe("página protegida", () => {
 
   it.each<[string, Partial<typeof users.$inferInsert>]>([
     ["a versão das sessões mudou", { sessionVersion: 2 }],
-    ["a conta foi banida", { status: "BANIDA" }],
+    ["a conta foi banida", { status: "BANNED" }],
   ])("leva ao login quando %s", async (_, change) => {
     await db.update(users).set(change);
 

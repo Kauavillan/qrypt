@@ -47,7 +47,7 @@ const domain = (userId: string, hostname: string) => ({
 const qrCode = (overrides: Partial<typeof qrCodes.$inferInsert> = {}) => ({
   userId: ana,
   domainId: anaDomain,
-  trustType: "POSSE_VERIFICADA" as const,
+  trustType: "VERIFIED_OWNERSHIP" as const,
   name: "cardápio",
   destinationUrl: "https://exemplo.com.br/",
   ...overrides,
@@ -153,7 +153,7 @@ describe("domínios", () => {
     await rejects(
       db
         .insert(domains)
-        .values({ ...domain(ana, "novo.com.br"), status: "ATIVO" }),
+        .values({ ...domain(ana, "novo.com.br"), status: "ACTIVE" }),
       CHECK,
       "domains_active_requires_ownership",
     );
@@ -167,7 +167,7 @@ describe("códigos", () => {
       qrCode({
         domainId: null,
         recognizedDomain: "microsoft.com",
-        trustType: "DOMINIO_RECONHECIDO",
+        trustType: "RECOGNIZED_DOMAIN",
       }),
     ]);
   });
@@ -175,7 +175,7 @@ describe("códigos", () => {
   it.each([
     ["os dois alvos", { recognizedDomain: "microsoft.com" }],
     ["nenhum alvo", { domainId: null }],
-    ["tipo trocado", { trustType: "DOMINIO_RECONHECIDO" as const }],
+    ["tipo trocado", { trustType: "RECOGNIZED_DOMAIN" as const }],
   ])("recusa código com %s", async (_, overrides) => {
     await rejects(
       db.insert(qrCodes).values(qrCode(overrides)),
@@ -194,7 +194,7 @@ describe("códigos", () => {
 
   it("recusa código ativo sem emissão", async () => {
     await rejects(
-      db.insert(qrCodes).values(qrCode({ status: "ATIVO" })),
+      db.insert(qrCodes).values(qrCode({ status: "ACTIVE" })),
       CHECK,
       "qr_codes_usable_requires_issuance",
     );
@@ -204,14 +204,14 @@ describe("códigos", () => {
     const issuedAt = new Date("2026-12-26T12:34:56.789Z");
     const [row] = await db
       .insert(qrCodes)
-      .values(qrCode({ status: "ATIVO", issuedAt, keyVersion: 1 }))
+      .values(qrCode({ status: "ACTIVE", issuedAt, keyVersion: 1 }))
       .returning();
     expect(row.issuedAt).toEqual(issuedAt);
   });
 
   it("recusa estado desconhecido", async () => {
     await rejects(
-      db.insert(qrCodes).values(qrCode({ status: "LIBERADO" as "ATIVO" })),
+      db.insert(qrCodes).values(qrCode({ status: "LIBERADO" as "ACTIVE" })),
       CHECK,
       "qr_codes_status_valid",
     );

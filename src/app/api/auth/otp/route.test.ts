@@ -57,7 +57,7 @@ describe("POST /api/auth/otp", () => {
     const account = { displayName: "Ana", passwordHash: "nenhum" };
     await db.insert(users).values([
       { ...account, email: "ativa@exemplo.com.br" },
-      { ...account, email: "banida@exemplo.com.br", status: "BANIDA" },
+      { ...account, email: "banida@exemplo.com.br", status: "BANNED" },
     ]);
     const emails = [
       "ativa@exemplo.com.br",

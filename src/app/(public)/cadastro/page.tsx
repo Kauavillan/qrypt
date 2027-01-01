@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ResetOnHide } from "@/features/auth/reset-on-hide";
+import { ResetOnHide } from "@/features/shared/reset-on-hide";
 import { SignUpForm } from "@/features/auth/signup-form";
 import { config } from "@/server/shared/config";
 

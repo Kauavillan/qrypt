@@ -24,7 +24,8 @@ async function stubApi(page: Page) {
 }
 
 const emailField = (page: Page) => page.getByLabel("E-mail");
-const passwordField = (page: Page) => page.getByLabel("Senha");
+const passwordField = (page: Page) =>
+  page.getByLabel("Senha", { exact: true });
 const enter = (page: Page) => page.getByRole("button", { name: "Entrar" });
 // O botão só responde depois de a página hidratar.
 const open = (page: Page) =>
@@ -90,16 +91,32 @@ test("leva ao cadastro", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("mostra e volta a esconder a senha", async ({ page }) => {
+  await open(page);
+  await passwordField(page).fill(PASSWORD);
+  await expect(passwordField(page)).toHaveAttribute("type", "password");
+
+  await page.getByRole("button", { name: "Mostrar senha" }).click();
+  await expect(passwordField(page)).toHaveAttribute("type", "text");
+  await expect(passwordField(page)).toHaveValue(PASSWORD);
+
+  await page.getByRole("button", { name: "Ocultar senha" }).click();
+  await expect(passwordField(page)).toHaveAttribute("type", "password");
+});
+
 test("não guarda a senha ao sair da tela", async ({ page }) => {
   await open(page);
   await passwordField(page).fill(PASSWORD);
+  await page.getByRole("button", { name: "Mostrar senha" }).click();
 
   await page.getByRole("link", { name: "Criar conta" }).click();
   await expect(page).toHaveURL(/\/cadastro$/);
   await page.getByRole("link", { name: "Entrar" }).click();
   await expect(page).toHaveURL(/\/login$/);
 
-  await expect(passwordField(page).filter({ visible: true })).toHaveValue("");
+  const field = passwordField(page).filter({ visible: true });
+  await expect(field).toHaveValue("");
+  await expect(field).toHaveAttribute("type", "password");
 });
 
 test("os controles do login têm 44 px e nada passa da largura", async ({

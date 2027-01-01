@@ -69,7 +69,7 @@ describe("sessão", () => {
     const account = await insertAccount();
     const token = await issue(account);
 
-    await db.update(users).set({ status: "BANIDA" });
+    await db.update(users).set({ status: "BANNED" });
 
     expect(await check(token)).toBeUndefined();
   });
