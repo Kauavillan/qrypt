@@ -5,7 +5,7 @@ import { z } from "zod";
 import {
   generateToken,
   listProofs,
-  normalizeHostname,
+  parseHostname,
   recordName,
   recordValue,
   runOwnershipProof,
@@ -63,13 +63,14 @@ export async function proofAction(
 
   if (intent === "list") return { ...base, output: await listProofs() };
 
-  const hostname = normalizeHostname(form.data.hostname);
-  if (!hostname) {
+  const parsed = parseHostname(form.data.hostname);
+  if (!parsed.ok) {
     return {
       ...base,
       error: "Hostname inválido. Use algo como exemplo.com.br.",
     };
   }
+  const { hostname } = parsed;
 
   if (intent === "generate") {
     const token = generateToken();

@@ -24,8 +24,8 @@ export {
   setSessionCookie,
 } from "./session/session-cookie";
 export type { AuthenticatedUser } from "./session/session.service";
+export { parseHostname } from "./domain-ownership/domain/hostname";
 export {
-  normalizeHostname,
   recordName,
   recordValue,
 } from "./domain-ownership/domain/ownership";

@@ -35,6 +35,13 @@ const APPLICATION_FORBIDDEN =
 
 const isTest = (file) => /\.test\.tsx?$/.test(file);
 
+// Só um caso de uso grava: uma rota com o banco na mão pularia as regras.
+const DATABASE_PACKAGES = /^((drizzle-orm)(\/|$)|@neondatabase\/)/;
+const NO_DATABASE =
+  "Rotas e interface não acessam o banco: chamem um caso de uso.";
+const isRouteOrUi = (file) =>
+  !isTest(file) && /^src\/(app|features)\//.test(file);
+
 const SCHEMA = /^src\/server\/shared\/db\/schema(?:\/([^/.]+))?/;
 const MODULES_WITH_TABLES = new Set([
   "iam",
@@ -61,6 +68,8 @@ function violation(from, target, typeOnly) {
   if (isTest(from)) source.layer = undefined;
 
   if (target.pkg) {
+    if (isRouteOrUi(from) && DATABASE_PACKAGES.test(target.pkg))
+      return NO_DATABASE;
     if (source.layer === "domain" && !DOMAIN_PACKAGES.has(target.pkg))
       return "domain/ não importa frameworks, ORM nem rede.";
     if (
@@ -75,6 +84,8 @@ function violation(from, target, typeOnly) {
 
   const tables = tableViolation(from, source, target.local);
   if (tables) return tables;
+  if (isRouteOrUi(from) && /^src\/server\/shared\/db(\/|$)/.test(target.local))
+    return NO_DATABASE;
   if (
     (source.layer === "domain" || source.layer === "application") &&
     /^src\/server\/shared\/db(\/|$)/.test(target.local)
